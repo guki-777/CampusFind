@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Contact — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="cf-card p-4 p-md-5">
+        <span class="cf-section-badge mb-2">Support Desk</span>
+        <h1 class="h3 fw-bold mb-2">Contact CampusFind Team</h1>
+        <p class="text-muted mb-4">Need help verifying a claim, reporting a suspicious listing, or recovering a high-value item held at Campus Security?</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.name.id_for_label }}">Full Name</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.email.id_for_label }}">Email Address</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.category.id_for_label }}">Topic</label>
+              {{ form.category }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.subject.id_for_label }}">Subject</label>
+              {{ form.subject }}
+              {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small" for="{{ form.message.id_for_label }}">Message</label>
+              {{ form.message }}
+              {% if form.message.errors %}<div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-cf-primary px-4">Send Message</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="cf-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Campus Lost &amp; Found Office</h5>
+        <div class="d-flex flex-column gap-3 small text-muted">
+          <div class="d-flex align-items-start gap-2">
+            <i data-lucide="map-pin" class="text-primary mt-1" style="width:17px;height:17px;flex-shrink:0;"></i>
+            <span>Student Union Building, Ground Floor, Room 104</span>
+          </div>
+          <div class="d-flex align-items-start gap-2">
+            <i data-lucide="clock" class="text-primary mt-1" style="width:17px;height:17px;flex-shrink:0;"></i>
+            <span>Monday – Friday: 8:30 AM – 6:00 PM<br>Saturday: 9:30 AM – 1:30 PM</span>
+          </div>
+          <div class="d-flex align-items-start gap-2">
+            <i data-lucide="mail" class="text-primary mt-1" style="width:17px;height:17px;flex-shrink:0;"></i>
+            <span>support@campusfind.edu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cf-card p-4">
+        <h5 class="fw-bold mb-3">Frequently Asked Questions</h5>
+        <div class="accordion accordion-flush" id="faqAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-semibold small px-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                How does claim verification work?
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-muted px-0">
+                When claiming an item, you submit private ownership proof (such as lockscreen details, serial numbers, or contents inside a bag). The reporter or an administrator verifies your proof before approving the claim.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-semibold small px-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                Is my phone number or college ID visible publicly?
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-muted px-0">
+                Never. Public listings only display your first name and department. Contact details for handover are shared strictly after a claim is approved.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-semibold small px-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                Where should we meet for safe handover?
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-muted px-0">
+                Always meet in well-lit public campus locations such as the Central Library lobby, Student Union reception, or the Campus Security Desk during daytime hours.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

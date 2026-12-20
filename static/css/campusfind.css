@@ -1,0 +1,321 @@
+/* CampusFind — Premium SaaS Design System */
+:root {
+  --cf-primary: #172554;
+  --cf-primary-hover: #1e3a8a;
+  --cf-secondary: #2563eb;
+  --cf-secondary-hover: #1d4ed8;
+  --cf-bg: #f8fafc;
+  --cf-surface: #ffffff;
+  --cf-success: #16a34a;
+  --cf-warning: #f59e0b;
+  --cf-danger: #dc2626;
+  --cf-text: #0f172a;
+  --cf-muted: #475569;
+  --cf-subtle: #64748b;
+  --cf-border: #e2e8f0;
+  --cf-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --cf-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --cf-radius: 14px;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--cf-bg);
+  color: var(--cf-text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "DM Sans", "Inter", sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--cf-text);
+}
+
+/* Navbar */
+.cf-navbar {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--cf-border);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.cf-brand-text {
+  font-family: "DM Sans", "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--cf-primary);
+  letter-spacing: -0.02em;
+}
+
+.cf-nav-link {
+  color: var(--cf-muted);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.45rem 0.8rem !important;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cf-nav-link:hover,
+.cf-nav-link.active {
+  color: var(--cf-primary);
+  background-color: #f1f5f9;
+}
+
+/* Buttons */
+.btn-cf-primary {
+  background-color: var(--cf-primary);
+  border-color: var(--cf-primary);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  transition: all 0.15s ease;
+}
+
+.btn-cf-primary:hover {
+  background-color: var(--cf-primary-hover);
+  border-color: var(--cf-primary-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-cf-secondary {
+  background-color: var(--cf-secondary);
+  border-color: var(--cf-secondary);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  transition: all 0.15s ease;
+}
+
+.btn-cf-secondary:hover {
+  background-color: var(--cf-secondary-hover);
+  border-color: var(--cf-secondary-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-cf-outline {
+  background-color: #ffffff;
+  border: 1px solid var(--cf-border);
+  color: var(--cf-text);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  transition: all 0.15s ease;
+}
+
+.btn-cf-outline:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: var(--cf-primary);
+}
+
+/* Cards & Surfaces */
+.cf-card {
+  background-color: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  box-shadow: var(--cf-shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cf-card-hover:hover {
+  box-shadow: var(--cf-shadow-md);
+  transform: translateY(-2px);
+}
+
+.cf-section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cf-secondary);
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+/* Item Cards */
+.cf-item-img-wrap {
+  position: relative;
+  height: 195px;
+  overflow: hidden;
+  border-top-left-radius: calc(var(--cf-radius) - 1px);
+  border-top-right-radius: calc(var(--cf-radius) - 1px);
+  background-color: #f1f5f9;
+}
+
+.cf-item-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cf-item-list-card .cf-item-img-wrap {
+  height: 100%;
+  min-height: 165px;
+  border-top-right-radius: 0;
+  border-bottom-left-radius: calc(var(--cf-radius) - 1px);
+}
+
+@media (min-width: 768px) {
+  .cf-item-list-card > .row {
+    flex-wrap: nowrap;
+  }
+  .cf-item-list-card .cf-img-col {
+    width: 240px;
+    flex: 0 0 240px;
+  }
+  .cf-item-list-card .col-12:last-child {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}
+
+/* Status Pills */
+.cf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.cf-badge-lost {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.cf-badge-found {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.cf-badge-active {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.cf-badge-claimed {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.cf-badge-returned,
+.cf-badge-approved {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.cf-badge-rejected,
+.cf-badge-removed {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.cf-badge-pending {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+/* Dashboard Stat Card */
+.cf-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  padding: 0.62rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--cf-secondary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Hero Section */
+.cf-hero {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--cf-border);
+}
+
+/* Notification indicator */
+.cf-notif-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--cf-secondary);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Progress bars */
+.cf-progress {
+  height: 8px;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+}
+
+.cf-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--cf-secondary);
+}
+
+/* Footer */
+.cf-footer {
+  background-color: var(--cf-primary);
+  color: #cbd5e1;
+}
+
+.cf-footer a {
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+.cf-footer a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .cf-item-list-card .cf-item-img-wrap {
+    height: 180px;
+    border-bottom-left-radius: 0;
+    border-top-right-radius: calc(var(--cf-radius) - 1px);
+  }
+}

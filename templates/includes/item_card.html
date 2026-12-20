@@ -1,0 +1,42 @@
+{% load static %}
+<div class="cf-card cf-card-hover h-100 cf-browse-card overflow-hidden d-flex flex-column">
+  <div class="row g-0 flex-grow-1">
+    <div class="col-12 cf-img-col">
+      <div class="cf-item-img-wrap">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+        {% elif item.item_type == 'lost' %}
+        <img src="{% static 'images/lost-placeholder.svg' %}" alt="Lost item placeholder">
+        {% else %}
+        <img src="{% static 'images/found-placeholder.svg' %}" alt="Found item placeholder">
+        {% endif %}
+        <div class="position-absolute top-0 start-0 p-2 d-flex gap-1">
+          <span class="cf-badge {% if item.item_type == 'lost' %}cf-badge-lost{% else %}cf-badge-found{% endif %}">
+            {{ item.item_type|upper }}
+          </span>
+        </div>
+        <div class="position-absolute top-0 end-0 p-2">
+          <span class="cf-badge cf-badge-{{ item.status|lower }}">{{ item.get_status_display }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 d-flex flex-column p-3 flex-grow-1">
+      <div class="d-flex align-items-center justify-content-between mb-1">
+        <span class="text-primary small fw-semibold d-inline-flex align-items-center gap-1">
+          <i data-lucide="{{ item.category.icon|default:'package' }}" style="width:14px;height:14px;"></i>
+          {{ item.category.name }}
+        </span>
+        <span class="text-muted small">{{ item.event_date|date:"M d, Y" }}</span>
+      </div>
+      <h5 class="fw-bold fs-6 mb-2 text-truncate" title="{{ item.item_name }}">{{ item.item_name }}</h5>
+      <p class="text-muted small mb-3 flex-grow-1">{{ item.description|truncatewords:16 }}</p>
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto gap-2">
+        <span class="small text-secondary text-truncate d-inline-flex align-items-center gap-1">
+          <i data-lucide="map-pin" style="width:14px;height:14px;flex-shrink:0;"></i>
+          {{ item.location }}
+        </span>
+        <a href="{{ item.get_absolute_url }}" class="btn btn-cf-outline btn-sm text-nowrap py-1 px-2">View Details</a>
+      </div>
+    </div>
+  </div>
+</div>

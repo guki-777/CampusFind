@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Notifications — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Notifications</h1>
+      <p class="text-muted small mb-0">{{ unread_count }} unread alert{{ unread_count|pluralize }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'notifications:list' %}" class="btn btn-sm {% if filter_mode != 'unread' %}btn-cf-primary{% else %}btn-cf-outline{% endif %}">All</a>
+      <a href="{% url 'notifications:list' %}?filter=unread" class="btn btn-sm {% if filter_mode == 'unread' %}btn-cf-primary{% else %}btn-cf-outline{% endif %}">Unread</a>
+      {% if unread_count %}
+      <form method="post" action="{% url 'notifications:mark_all_read' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-cf-outline btn-sm">Mark All Read</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if notifications_list %}
+  <div class="d-flex flex-column gap-3">
+    {% for notif in notifications_list %}
+    <div class="cf-card p-4 cf-notification-item {% if not notif.is_read %}border-primary{% endif %}">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            {% if not notif.is_read %}
+            <span class="badge bg-primary rounded-pill cf-unread-pill">Unread</span>
+            {% endif %}
+            <span class="small text-muted">{{ notif.get_notification_type_display }} &middot; {{ notif.created_at|timesince }} ago</span>
+          </div>
+          <h6 class="fw-bold mb-1">{{ notif.title }}</h6>
+          <p class="small text-secondary mb-0">{{ notif.message }}</p>
+        </div>
+        <div class="d-flex gap-2 flex-shrink-0">
+          {% if notif.link %}
+          <form method="post" action="{% url 'notifications:mark_read' notif.pk %}" class="js-mark-read-form" data-open-link="1">
+            {% csrf_token %}
+            <input type="hidden" name="open_link" value="1">
+            <button type="submit" class="btn btn-cf-secondary btn-sm">View Item</button>
+          </form>
+          {% endif %}
+          {% if not notif.is_read %}
+          <form method="post" action="{% url 'notifications:mark_read' notif.pk %}" class="js-mark-read-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-cf-outline btn-sm">Mark Read</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+  <div class="cf-card p-5 text-center">
+    <h5 class="fw-bold mb-1">You're all caught up</h5>
+    <p class="text-muted small mb-0">Alerts about claims, item matches, and status updates will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

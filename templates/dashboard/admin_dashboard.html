@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="cf-section-badge mb-2">Campus Administration</span>
+      <h1 class="h2 fw-bold mb-1">Admin Moderation Dashboard</h1>
+      <p class="text-muted small mb-0">Monitor reports, verify claims, review flagged listings, manage categories, and support students.</p>
+    </div>
+    <a href="/admin/" class="btn btn-cf-outline btn-sm">Open Django Admin</a>
+  </div>
+
+  <!-- Admin Platform Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="cf-card p-3">
+        <div class="small text-muted">Students</div>
+        <div class="h3 fw-bold mb-0">{{ stats.total_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cf-card p-3">
+        <div class="small text-muted">Lost / Found Reports</div>
+        <div class="h3 fw-bold mb-0">{{ stats.total_lost }} / {{ stats.total_found }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cf-card p-3">
+        <div class="small text-muted">Pending Claims</div>
+        <div class="h3 fw-bold text-primary mb-0">{{ stats.pending_claims }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cf-card p-3">
+        <div class="small text-muted">Open Flags / Messages</div>
+        <div class="h3 fw-bold text-danger mb-0">{{ stats.open_flags }} / {{ stats.unresolved_contacts }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Tabs -->
+  <ul class="nav nav-pills gap-2 mb-4">
+    <li class="nav-item"><a class="nav-link {% if active_tab == 'overview' or active_tab == 'reports' %}active{% endif %}" href="?tab=reports">All Reports</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_tab == 'claims' %}active{% endif %}" href="?tab=claims">Claims ({{ stats.pending_claims }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_tab == 'flags' %}active{% endif %}" href="?tab=flags">Flagged Posts ({{ stats.open_flags }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_tab == 'users' %}active{% endif %}" href="?tab=users">Users</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_tab == 'categories' %}active{% endif %}" href="?tab=categories">Categories</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_tab == 'messages' %}active{% endif %}" href="?tab=messages">Support Inbox ({{ stats.unresolved_contacts }})</a></li>
+  </ul>
+
+  {% if active_tab == 'overview' or active_tab == 'reports' %}
+  <div class="cf-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Lost Item Reports</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle small mb-0">
+        <thead class="table-light">
+          <tr><th>Item</th><th>Category</th><th>Location</th><th>Reporter</th><th>Status</th><th class="text-end">Moderation</th></tr>
+        </thead>
+        <tbody>
+          {% for item in lost_items %}
+          <tr>
+            <td><a href="{{ item.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ item.item_name }}</a></td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.last_seen_location }}</td>
+            <td>{{ item.reporter.username }}</td>
+            <td><span class="cf-badge cf-badge-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{% url 'dashboard:admin_moderate_item' 'lost' item.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button name="action" value="approve" class="btn btn-outline-success btn-sm py-0 px-2">Approve</button>
+                <button name="action" value="reject" class="btn btn-outline-warning btn-sm py-0 px-2">Flag</button>
+                <button name="action" value="remove" class="btn btn-outline-danger btn-sm py-0 px-2">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">Found Item Reports</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle small mb-0">
+        <thead class="table-light">
+          <tr><th>Item</th><th>Category</th><th>Location</th><th>Reporter</th><th>Status</th><th class="text-end">Moderation</th></tr>
+        </thead>
+        <tbody>
+          {% for item in found_items %}
+          <tr>
+            <td><a href="{{ item.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ item.item_name }}</a></td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.found_location }}</td>
+            <td>{{ item.reporter.username }}</td>
+            <td><span class="cf-badge cf-badge-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{% url 'dashboard:admin_moderate_item' 'found' item.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button name="action" value="approve" class="btn btn-outline-success btn-sm py-0 px-2">Approve</button>
+                <button name="action" value="reject" class="btn btn-outline-warning btn-sm py-0 px-2">Flag</button>
+                <button name="action" value="remove" class="btn btn-outline-danger btn-sm py-0 px-2">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif active_tab == 'claims' %}
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">All Ownership Claims</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle small mb-0">
+        <thead class="table-light">
+          <tr><th>ID</th><th>Item</th><th>Claimant</th><th>Proof Summary</th><th>Status</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for c in claims %}
+          <tr>
+            <td>#{{ c.pk }}</td>
+            <td><a href="{{ c.target_item.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ c.target_item.item_name }}</a></td>
+            <td>{{ c.claimant.username }}</td>
+            <td>{{ c.proof_of_ownership|truncatewords:12 }}</td>
+            <td><span class="cf-badge cf-badge-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+            <td class="text-end text-nowrap">
+              {% if c.status == 'PENDING' %}
+              <form method="post" action="{% url 'claims:review_claim' c.pk %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'dashboard:admin_dashboard' %}?tab=claims">
+                <button name="decision" value="approve" class="btn btn-success btn-sm py-0 px-2">Approve</button>
+                <button name="decision" value="reject" class="btn btn-outline-danger btn-sm py-0 px-2">Reject</button>
+              </form>
+              {% else %}
+              <span class="text-muted">Reviewed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif active_tab == 'flags' %}
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">Reported / Inappropriate Listings</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle small mb-0">
+        <thead class="table-light">
+          <tr><th>Item</th><th>Reason</th><th>Details</th><th>Reported By</th><th>Status</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for f in flags %}
+          <tr>
+            <td>{% if f.target_item %}<a href="{{ f.target_item.get_absolute_url }}">{{ f.target_item.item_name }}</a>{% else %}Deleted{% endif %}</td>
+            <td>{{ f.get_reason_display }}</td>
+            <td>{{ f.details|default:"—" }}</td>
+            <td>{{ f.reporter.username }}</td>
+            <td><span class="badge bg-light text-dark border">{{ f.get_status_display }}</span></td>
+            <td class="text-end text-nowrap">
+              {% if f.status == 'OPEN' %}
+              <form method="post" action="{% url 'dashboard:admin_resolve_flag' f.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button name="action" value="remove_item" class="btn btn-danger btn-sm py-0 px-2">Remove Listing</button>
+                <button name="action" value="dismiss" class="btn btn-outline-secondary btn-sm py-0 px-2">Dismiss</button>
+              </form>
+              {% else %}
+              <span class="text-muted">Closed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No flagged listings to review.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif active_tab == 'users' %}
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">Registered Users</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle small mb-0">
+        <thead class="table-light">
+          <tr><th>Name</th><th>Email</th><th>College ID</th><th>Department</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="fw-semibold">{{ u.profile.full_name|default:u.username }}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>{{ u.profile.college_id|default:"—" }}</td>
+            <td>{{ u.profile.department|default:"—" }}</td>
+            <td>{% if u.is_staff %}Admin{% else %}Student{% endif %}</td>
+            <td>{% if u.is_active %}<span class="cf-badge cf-badge-returned">Active</span>{% else %}<span class="cf-badge cf-badge-rejected">Suspended</span>{% endif %}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'dashboard:admin_toggle_user' u.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-cf-outline btn-sm py-0 px-2">{% if u.is_active %}Suspend{% else %}Activate{% endif %}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif active_tab == 'categories' %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="cf-card p-4">
+        <h5 class="fw-bold mb-3">Add New Category</h5>
+        <form method="post" action="{% url 'dashboard:admin_manage_category' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create">
+          <div class="mb-3"><label class="form-label small fw-semibold">Name</label>{{ category_form.name }}</div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Lucide Icon</label>{{ category_form.icon }}</div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Description</label>{{ category_form.description }}</div>
+          <div class="form-check mb-3">{{ category_form.is_active }} <label class="form-check-label small">Active</label></div>
+          <button type="submit" class="btn btn-cf-primary btn-sm">Add Category</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="cf-card p-4">
+        <h5 class="fw-bold mb-3">Existing Categories</h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle small mb-0">
+            <thead class="table-light">
+              <tr><th>Name</th><th>Lost</th><th>Found</th><th>Status</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+              {% for cat in categories %}
+              <tr>
+                <td class="fw-semibold">{{ cat.name }}</td>
+                <td>{{ cat.lost_total }}</td>
+                <td>{{ cat.found_total }}</td>
+                <td>{% if cat.is_active %}<span class="cf-badge cf-badge-returned">Active</span>{% else %}<span class="cf-badge cf-badge-pending">Hidden</span>{% endif %}</td>
+                <td class="text-end">
+                  <form method="post" action="{% url 'dashboard:admin_manage_category' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle">
+                    <input type="hidden" name="category_id" value="{{ cat.pk }}">
+                    <button type="submit" class="btn btn-cf-outline btn-sm py-0 px-2">Toggle</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% elif active_tab == 'messages' %}
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">Contact &amp; Help Messages</h5>
+    <div class="d-flex flex-column gap-3">
+      {% for m in contact_messages %}
+      <div class="border rounded-3 p-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="fw-bold">{{ m.subject }} <span class="badge bg-light text-dark border ms-1">{{ m.get_category_display }}</span></div>
+          <form method="post" action="{% url 'dashboard:admin_resolve_contact' m.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm {% if m.is_resolved %}btn-success{% else %}btn-cf-outline{% endif %} py-0 px-2">
+              {% if m.is_resolved %}Resolved{% else %}Mark Resolved{% endif %}
+            </button>
+          </form>
+        </div>
+        <div class="small text-muted mb-2">From: {{ m.name }} ({{ m.email }}) &middot; {{ m.created_at|date:"M d, Y H:i" }}</div>
+        <p class="small mb-0">{{ m.message }}</p>
+      </div>
+      {% empty %}
+      <p class="small text-muted mb-0">No support messages received yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

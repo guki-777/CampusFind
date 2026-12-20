@@ -1,0 +1,63 @@
+{% load static %}
+<footer class="cf-footer pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="{% static 'images/logo.svg' %}" alt="CampusFind logo" width="32" height="32">
+          <span class="fw-bold fs-5 text-white">CampusFind</span>
+        </div>
+        <p class="small text-light opacity-75 mb-3">
+          The centralized, privacy-first lost &amp; found recovery platform built for modern college campuses.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="{% url 'dashboard:contact' %}" aria-label="Email Campus Support" class="opacity-75"><i data-lucide="mail" style="width:18px;height:18px;"></i></a>
+          <a href="{% url 'items:lost_list' %}" aria-label="Campus Directory" class="opacity-75"><i data-lucide="globe" style="width:18px;height:18px;"></i></a>
+          <a href="{% url 'dashboard:contact' %}" aria-label="Campus Help Desk" class="opacity-75"><i data-lucide="life-buoy" style="width:18px;height:18px;"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Discover</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{% url 'items:lost_list' %}">Browse Lost Items</a></li>
+          <li><a href="{% url 'items:found_list' %}">Browse Found Items</a></li>
+          <li><a href="{% url 'items:report_lost' %}">Report Lost Item</a></li>
+          <li><a href="{% url 'items:report_found' %}">Report Found Item</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Student Portal</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'dashboard:user_dashboard' %}">My Dashboard</a></li>
+          <li><a href="{% url 'items:my_reports' %}">My Reports</a></li>
+          <li><a href="{% url 'claims:my_claims' %}">My Claims</a></li>
+          <li><a href="{% url 'accounts:profile' %}">Profile Settings</a></li>
+          {% else %}
+          <li><a href="{% url 'accounts:login' %}">Student Login</a></li>
+          <li><a href="{% url 'accounts:register' %}">Create Account</a></li>
+          <li><a href="{% url 'accounts:password_reset' %}">Reset Password</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Campus Help Desk</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2 opacity-75">
+          <li>Student Union Building, Room 104</li>
+          <li>Mon–Fri: 8:30 AM – 6:00 PM</li>
+          <li>support@campusfind.edu</li>
+          <li><a href="{% url 'dashboard:contact' %}" class="text-white text-decoration-underline">Contact Support Team</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="border-light opacity-10 my-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small opacity-75 gap-2">
+      <span>&copy; {% now "Y" %} CampusFind. Built with Django &amp; PostgreSQL.</span>
+      <span>Safe verification &middot; Zero public personal info exposure</span>
+    </div>
+  </div>
+</footer>

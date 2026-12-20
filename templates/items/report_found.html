@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Report Found Item — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="cf-card p-4 p-md-5">
+        <span class="cf-badge cf-badge-found mb-2">Found Item Report</span>
+        <h1 class="h3 fw-bold mb-1">Report a Found Belonging</h1>
+        <p class="text-muted small mb-4">Help return a lost item to its rightful owner. Keep sensitive details (like exact ID numbers or hidden contents) private for claim verification.</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <datalist id="campusLocationsList">
+            {% for loc in campus_locations %}<option value="{{ loc }}">{% endfor %}
+          </datalist>
+
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label fw-semibold small" for="{{ form.item_name.id_for_label }}">Item Name</label>
+              {{ form.item_name }}
+              {% if form.item_name.errors %}<div class="text-danger small mt-1">{{ form.item_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold small" for="{{ form.category.id_for_label }}">Category</label>
+              {{ form.category }}
+              {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small" for="{{ form.description.id_for_label }}">Description</label>
+              {{ form.description }}
+              {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.found_location.id_for_label }}">Found Location</label>
+              {{ form.found_location }}
+              {% if form.found_location.errors %}<div class="text-danger small mt-1">{{ form.found_location.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small" for="{{ form.date_found.id_for_label }}">Date Found</label>
+              {{ form.date_found }}
+              {% if form.date_found.errors %}<div class="text-danger small mt-1">{{ form.date_found.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small" for="{{ form.approximate_time.id_for_label }}">Approximate Time</label>
+              {{ form.approximate_time }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small" for="{{ form.handover_location.id_for_label }}">Handover / Custody Location (Optional)</label>
+              {{ form.handover_location }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small" for="{{ form.image.id_for_label }}">Found Item Photo (Optional, JPG/PNG/WebP up to 5MB)</label>
+              {{ form.image }}
+              {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+              <div id="imagePreviewWrap" class="mt-2 d-none">
+                <img id="imagePreviewEl" src="" alt="Preview" class="rounded-3 border" style="max-height:180px;">
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small" for="{{ form.additional_details.id_for_label }}">Additional Details</label>
+              {{ form.additional_details }}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-cf-secondary px-4">Publish Found Item</button>
+            <a href="{% url 'items:found_list' %}" class="btn btn-cf-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

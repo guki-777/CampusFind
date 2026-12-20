@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <rect width="400" height="260" fill="#EFF6FF"/>
+  <rect x="148" y="72" width="104" height="92" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+  <circle cx="200" cy="112" r="22" fill="#DCFCE7"/>
+  <path d="M190 112L197 119L211 105" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="170" y="144" width="60" height="8" rx="4" fill="#BFDBFE"/>
+  <text x="200" y="196" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#2563EB">FOUND ITEM REPORT</text>
+</svg>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="cf-card p-4 p-md-5">
+        <div class="mb-4">
+          <span class="cf-section-badge mb-2">Student Onboarding</span>
+          <h1 class="h3 fw-bold mb-1">Create Your CampusFind Account</h1>
+          <p class="text-muted small mb-0">Your College ID, email, and phone number are protected and never exposed on public listings.</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger small rounded-3">{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.full_name.id_for_label }}">Full Name</label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.email.id_for_label }}">Student Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.college_id.id_for_label }}">College ID</label>
+              {{ form.college_id }}
+              {% if form.college_id.errors %}<div class="text-danger small mt-1">{{ form.college_id.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+              {{ form.phone_number }}
+              {% if form.phone_number.errors %}<div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold small" for="{{ form.department.id_for_label }}">Department</label>
+              {{ form.department }}
+              {% if form.department.errors %}<div class="text-danger small mt-1">{{ form.department.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small" for="{{ form.semester.id_for_label }}">Semester</label>
+              {{ form.semester }}
+              {% if form.semester.errors %}<div class="text-danger small mt-1">{{ form.semester.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.password1.id_for_label }}">Password</label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="d-grid mt-4 mb-3">
+            <button type="submit" class="btn btn-cf-primary py-2">Create Student Account</button>
+          </div>
+        </form>
+
+        <p class="text-center small text-muted mb-0">
+          Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

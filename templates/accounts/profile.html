@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}My Profile — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="cf-card p-4 text-center mb-4">
+        <div class="mx-auto mb-3 rounded-circle d-inline-flex align-items-center justify-content-center fw-bold fs-3 text-white" style="width:72px;height:72px;background:var(--cf-primary);">
+          {{ profile.full_name|slice:":1"|upper }}
+        </div>
+        <h4 class="fw-bold mb-1">{{ profile.full_name }}</h4>
+        <div class="text-muted small mb-2">{{ profile.department }} &middot; Semester {{ profile.semester }}</div>
+        <span class="cf-badge cf-badge-returned mb-3">
+          <i data-lucide="badge-check" style="width:14px;height:14px;"></i> Verified Student
+        </span>
+
+        <div class="border-top pt-3 text-start small d-flex flex-column gap-2">
+          <div class="d-flex justify-content-between"><span class="text-muted">College ID</span><span class="fw-semibold">{{ profile.college_id }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Email</span><span class="fw-semibold">{{ user.email|default:"—" }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Lost Reports</span><span class="fw-semibold">{{ stats.lost_count }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Found Reports</span><span class="fw-semibold">{{ stats.found_count }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Claims Submitted</span><span class="fw-semibold">{{ stats.claims_count }}</span></div>
+        </div>
+      </div>
+
+      <div class="cf-card p-4">
+        <h6 class="fw-bold mb-2">Account Security</h6>
+        <p class="small text-muted mb-3">Update your password regularly to keep your campus account secure.</p>
+        <a href="{% url 'accounts:password_change' %}" class="btn btn-cf-outline btn-sm w-100">Change Password</a>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="cf-card p-4 p-md-5">
+        <h2 class="h4 fw-bold mb-1">Profile Settings</h2>
+        <p class="text-muted small mb-4">Keep your department, semester, and contact number accurate for smooth item handovers.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Full Name</label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Phone Number</label>
+              {{ form.phone_number }}
+              {% if form.phone_number.errors %}<div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold small">Department</label>
+              {{ form.department }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Semester</label>
+              {{ form.semester }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Campus Bio / Preferred Handover Note</label>
+              {{ form.bio }}
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-cf-primary px-4">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

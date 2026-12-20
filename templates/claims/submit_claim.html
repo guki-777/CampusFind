@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Claim {{ item.item_name }} — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="cf-card p-4 p-md-5">
+        <span class="cf-section-badge mb-2">Ownership Verification</span>
+        <h1 class="h3 fw-bold mb-1">Submit a Claim for "{{ item.item_name }}"</h1>
+        <p class="text-muted small mb-4">
+          To protect against false claims, provide specific verification details that only the true owner or finder would know.
+        </p>
+
+        <div class="bg-light rounded-3 p-3 mb-4 small">
+          <div><strong>Listing:</strong> {{ item.item_name }} ({{ item_type|title }})</div>
+          <div><strong>Category:</strong> {{ item.category.name }} &middot; <strong>Location:</strong> {{ item.location }}</div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="{{ form.claim_description.id_for_label }}">Claim Description</label>
+            {{ form.claim_description }}
+            {% if form.claim_description.errors %}<div class="text-danger small mt-1">{{ form.claim_description.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="{{ form.proof_of_ownership.id_for_label }}">Proof of Ownership (Private to Reporter &amp; Admin)</label>
+            {{ form.proof_of_ownership }}
+            {% if form.proof_of_ownership.errors %}<div class="text-danger small mt-1">{{ form.proof_of_ownership.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="{{ form.additional_verification.id_for_label }}">Additional Verification Details</label>
+            {{ form.additional_verification }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold small" for="{{ form.supporting_image.id_for_label }}">Supporting Proof Image (Optional, e.g., receipt or older photo)</label>
+            {{ form.supporting_image }}
+            {% if form.supporting_image.errors %}<div class="text-danger small mt-1">{{ form.supporting_image.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-cf-primary px-4">Submit Claim for Review</button>
+            <a href="{{ item.get_absolute_url }}" class="btn btn-cf-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <rect width="400" height="260" fill="#F1F5F9"/>
+  <rect x="148" y="72" width="104" height="92" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="200" cy="112" r="22" fill="#FEF3C7"/>
+  <path d="M192 112H208M200 104V120" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" transform="rotate(45 200 112)"/>
+  <rect x="170" y="144" width="60" height="8" rx="4" fill="#CBD5E1"/>
+  <text x="200" y="196" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#64748B">LOST ITEM REPORT</text>
+</svg>

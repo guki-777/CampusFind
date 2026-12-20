@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My Claims — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mb-4">
+    <h1 class="h2 fw-bold mb-1">My Claims &amp; Verifications</h1>
+    <p class="text-muted small mb-0">Track claims you've submitted and review verification requests on items you reported.</p>
+  </div>
+
+  <!-- Claims Submitted By User -->
+  <div class="cf-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Claims I Submitted ({{ submitted_claims|length }})</h5>
+    {% if submitted_claims %}
+    <div class="d-flex flex-column gap-3">
+      {% for claim in submitted_claims %}
+      <div class="border rounded-3 p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <a href="{{ claim.target_item.get_absolute_url }}" class="fw-bold text-decoration-none">{{ claim.target_item.item_name }}</a>
+            <span class="text-muted small ms-2">{{ claim.target_type|title }} &middot; {{ claim.target_item.category.name }}</span>
+          </div>
+          <span class="cf-badge cf-badge-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+        </div>
+        <p class="small text-muted mb-2">{{ claim.claim_description }}</p>
+        {% if claim.decision_notes %}
+        <div class="small bg-light rounded-2 p-2">
+          <strong>Reviewer Note:</strong> {{ claim.decision_notes }}
+        </div>
+        {% endif %}
+        <div class="mt-2">
+          <a href="{{ claim.target_item.get_absolute_url }}" class="btn btn-cf-outline btn-sm py-1 px-2">Open Item Page</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">You haven't submitted any claims yet. Browse <a href="{% url 'items:found_list' %}">Found Items</a> to check for your belongings.</p>
+    {% endif %}
+  </div>
+
+  <!-- Claims Received On User's Reports -->
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">Claims Received on My Reports ({{ received_claims|length }})</h5>
+    {% if received_claims %}
+    <div class="d-flex flex-column gap-3">
+      {% for claim in received_claims %}
+      <div class="border rounded-3 p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <a href="{{ claim.target_item.get_absolute_url }}" class="fw-bold text-decoration-none">{{ claim.target_item.item_name }}</a>
+            <span class="text-muted small ms-2">from {{ claim.claimant_public_label }}</span>
+          </div>
+          <span class="cf-badge cf-badge-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+        </div>
+        <p class="small mb-2"><strong>Claim:</strong> {{ claim.claim_description }}</p>
+        <p class="small bg-light rounded-2 p-2 mb-2"><strong>Proof of ownership:</strong> {{ claim.proof_of_ownership }}</p>
+
+        {% if claim.status == 'PENDING' %}
+        <form method="post" action="{% url 'claims:review_claim' claim.pk %}" class="mt-2 pt-2 border-top">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'claims:my_claims' %}">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-7">
+              <input type="text" name="decision_notes" class="form-control form-control-sm" placeholder="Decision note (optional)">
+            </div>
+            <div class="col-md-5 d-flex gap-2 justify-content-md-end">
+              <button type="submit" name="decision" value="approve" class="btn btn-success btn-sm">Approve</button>
+              <button type="submit" name="decision" value="reject" class="btn btn-outline-danger btn-sm">Reject</button>
+            </div>
+          </div>
+        </form>
+        {% elif claim.decision_notes %}
+        <div class="small text-muted"><strong>Decision note:</strong> {{ claim.decision_notes }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">No incoming claims on your reported items yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

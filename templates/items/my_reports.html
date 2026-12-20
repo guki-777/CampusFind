@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}My Reports — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">My Reports</h1>
+      <p class="text-muted small mb-0">Manage your lost and found listings, review incoming claims, and mark recovered items as returned.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'items:report_lost' %}" class="btn btn-cf-primary btn-sm">Report Lost</a>
+      <a href="{% url 'items:report_found' %}" class="btn btn-cf-secondary btn-sm">Report Found</a>
+    </div>
+  </div>
+
+  <!-- Lost Reports -->
+  <div class="cf-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">My Lost Item Reports ({{ lost_reports|length }})</h5>
+    {% if lost_reports %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Last Seen</th>
+            <th>Date Lost</th>
+            <th>Claims</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          {% for item in lost_reports %}
+          <tr>
+            <td class="fw-semibold"><a href="{{ item.get_absolute_url }}" class="text-decoration-none">{{ item.item_name }}</a></td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.last_seen_location }}</td>
+            <td>{{ item.date_lost|date:"M d, Y" }}</td>
+            <td><span class="badge bg-light text-dark border">{{ item.claim_count }}</span></td>
+            <td><span class="cf-badge cf-badge-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ item.get_absolute_url }}" class="btn btn-cf-outline btn-sm py-1 px-2">View</a>
+              <a href="{% url 'items:edit_lost' item.pk %}" class="btn btn-cf-outline btn-sm py-1 px-2">Edit</a>
+              <form method="post" action="{% url 'items:delete_item' 'lost' item.pk %}" class="d-inline" onsubmit="return confirm('Delete this lost report?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">You haven't reported any lost items yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Found Reports -->
+  <div class="cf-card p-4">
+    <h5 class="fw-bold mb-3">My Found Item Reports ({{ found_reports|length }})</h5>
+    {% if found_reports %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Found Location</th>
+            <th>Date Found</th>
+            <th>Claims</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          {% for item in found_reports %}
+          <tr>
+            <td class="fw-semibold"><a href="{{ item.get_absolute_url }}" class="text-decoration-none">{{ item.item_name }}</a></td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.found_location }}</td>
+            <td>{{ item.date_found|date:"M d, Y" }}</td>
+            <td><span class="badge bg-light text-dark border">{{ item.claim_count }}</span></td>
+            <td><span class="cf-badge cf-badge-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ item.get_absolute_url }}" class="btn btn-cf-outline btn-sm py-1 px-2">View</a>
+              <a href="{% url 'items:edit_found' item.pk %}" class="btn btn-cf-outline btn-sm py-1 px-2">Edit</a>
+              <form method="post" action="{% url 'items:delete_item' 'found' item.pk %}" class="d-inline" onsubmit="return confirm('Delete this found report?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">You haven't reported any found items yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

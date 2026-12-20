@@ -1,0 +1,7 @@
+Django==6.1.4
+djangorestframework==3.18.3
+python-dotenv==1.2.4
+Pillow==13.0.0
+psycopg[binary]==3.3.9
+cloudinary==1.47.0
+whitenoise==6.12.0

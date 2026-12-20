@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ item.item_name }} — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard:landing' %}" class="text-decoration-none">Home</a></li>
+      <li class="breadcrumb-item">
+        {% if item_type == 'lost' %}
+        <a href="{% url 'items:lost_list' %}" class="text-decoration-none">Lost Items</a>
+        {% else %}
+        <a href="{% url 'items:found_list' %}" class="text-decoration-none">Found Items</a>
+        {% endif %}
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">{{ item.item_name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Left Column: Image + Details + Owner Claims -->
+    <div class="col-lg-8">
+      <div class="cf-card overflow-hidden mb-4">
+        <div class="bg-light text-center border-bottom" style="max-height:420px;overflow:hidden;">
+          {% if item.image %}
+          <img src="{{ item.image.url }}" alt="{{ item.item_name }}" class="img-fluid w-100" style="max-height:420px;object-fit:contain;">
+          {% elif item_type == 'lost' %}
+          <img src="{% static 'images/lost-placeholder.svg' %}" alt="Lost item" class="img-fluid" style="max-height:300px;">
+          {% else %}
+          <img src="{% static 'images/found-placeholder.svg' %}" alt="Found item" class="img-fluid" style="max-height:300px;">
+          {% endif %}
+        </div>
+
+        <div class="p-4 p-md-5">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="cf-badge {% if item_type == 'lost' %}cf-badge-lost{% else %}cf-badge-found{% endif %}">
+              {{ item_type|upper }} REPORT
+            </span>
+            <span class="cf-badge cf-badge-{{ item.status|lower }}">{{ item.get_status_display }}</span>
+            <span class="cf-badge cf-badge-pending">{{ item.category.name }}</span>
+          </div>
+
+          <h1 class="h2 fw-bold mb-3">{{ item.item_name }}</h1>
+
+          <div class="row g-3 bg-light rounded-3 p-3 mb-4 small">
+            <div class="col-sm-6">
+              <div class="text-muted">Location</div>
+              <div class="fw-semibold d-flex align-items-center gap-1 mt-1">
+                <i data-lucide="map-pin" style="width:15px;height:15px;" class="text-primary"></i>
+                {{ item.location }}
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-muted">{% if item_type == 'lost' %}Date Lost{% else %}Date Found{% endif %}</div>
+              <div class="fw-semibold d-flex align-items-center gap-1 mt-1">
+                <i data-lucide="calendar" style="width:15px;height:15px;" class="text-primary"></i>
+                {{ item.event_date|date:"F d, Y" }}
+                {% if item.approximate_time %} &middot; {{ item.approximate_time|time:"g:i A" }}{% endif %}
+              </div>
+            </div>
+            {% if item_type == 'found' and item.handover_location %}
+            <div class="col-12">
+              <div class="text-muted">Handover / Custody Spot</div>
+              <div class="fw-semibold mt-1">{{ item.handover_location }}</div>
+            </div>
+            {% endif %}
+          </div>
+
+          <h5 class="fw-bold mb-2">Description</h5>
+          <p class="text-secondary mb-4" style="white-space:pre-line;">{{ item.description }}</p>
+
+          {% if item.additional_details %}
+          <h6 class="fw-bold mb-2">Additional Details</h6>
+          <p class="text-muted small mb-0" style="white-space:pre-line;">{{ item.additional_details }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Handover Info (Strictly visible to Owner, Admin, or Approved Claimant) -->
+      {% if approved_claim and can_view_handover_contact %}
+      <div class="cf-card p-4 border-success mb-4 bg-success-subtle">
+        <div class="d-flex align-items-start gap-3">
+          <div class="cf-stat-icon bg-success text-white flex-shrink-0"><i data-lucide="check-circle-2"></i></div>
+          <div>
+            <h5 class="fw-bold text-success-emphasis mb-1">Verified Handover Unlocked</h5>
+            <p class="small mb-2 text-dark">
+              Claim #{{ approved_claim.pk }} has been approved. Please arrange a safe daytime pickup at a public campus desk (e.g., Student Union Room 104 or Central Library Lobby).
+            </p>
+            <div class="small bg-white rounded-3 p-3 border">
+              <div><strong>Reporter:</strong> {{ item.reporter.profile.full_name|default:item.reporter.username }} ({{ item.reporter.email }} &middot; {{ item.reporter.profile.phone_number|default:"N/A" }})</div>
+              <div class="mt-1"><strong>Approved Claimant:</strong> {{ approved_claim.claimant.profile.full_name|default:approved_claim.claimant.username }} ({{ approved_claim.claimant.email }} &middot; {{ approved_claim.claimant.profile.phone_number|default:"N/A" }})</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Incoming Claims Review Panel (Only visible to Report Owner or Staff) -->
+      {% if is_owner or is_admin %}
+      <div class="cf-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Claims &amp; Verification Requests ({{ incoming_claims|length }})</h5>
+          <span class="small text-muted">Private owner/admin view</span>
+        </div>
+
+        {% if incoming_claims %}
+        <div class="d-flex flex-column gap-3">
+          {% for claim in incoming_claims %}
+          <div class="border rounded-3 p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="fw-semibold">{{ claim.claimant_public_label }}</div>
+              <span class="cf-badge cf-badge-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+            </div>
+            <p class="small mb-2"><strong>Claim description:</strong> {{ claim.claim_description }}</p>
+            <p class="small mb-2 bg-light p-2 rounded-2"><strong>Proof of ownership:</strong> {{ claim.proof_of_ownership }}</p>
+            {% if claim.additional_verification %}
+            <p class="small text-muted mb-2"><strong>Extra verification:</strong> {{ claim.additional_verification }}</p>
+            {% endif %}
+            {% if claim.supporting_image %}
+            <div class="mb-2">
+              <a href="{{ claim.supporting_image.url }}" target="_blank" class="small fw-semibold text-decoration-none">View attached proof image</a>
+            </div>
+            {% endif %}
+
+            {% if claim.status == 'PENDING' %}
+            <form method="post" action="{% url 'claims:review_claim' claim.pk %}" class="mt-3 pt-2 border-top">
+              {% csrf_token %}
+              <div class="mb-2">
+                <input type="text" name="decision_notes" class="form-control form-control-sm" placeholder="Optional note to claimant (e.g., meetup desk or rejection reason)">
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" name="decision" value="approve" class="btn btn-success btn-sm">Approve Claim</button>
+                <button type="submit" name="decision" value="reject" class="btn btn-outline-danger btn-sm">Reject Claim</button>
+              </div>
+            </form>
+            {% elif claim.decision_notes %}
+            <div class="small text-muted mt-2"><strong>Decision note:</strong> {{ claim.decision_notes }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No claims have been submitted on this listing yet.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Potential Smart Matches (for Owner) -->
+      {% if potential_matches %}
+      <div class="cf-card p-4">
+        <h6 class="fw-bold mb-3">Potential Matches in Same Category</h6>
+        <div class="row g-3">
+          {% for m in potential_matches %}
+          <div class="col-md-6">
+            <a href="{{ m.get_absolute_url }}" class="text-decoration-none">
+              <div class="border rounded-3 p-3 h-100 cf-card-hover">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-dark">{{ m.item_name }}</span>
+                  <span class="text-muted">{{ m.event_date|date:"M d" }}</span>
+                </div>
+                <div class="small text-muted">{{ m.location }}</div>
+              </div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column: Reporter Card & Actions -->
+    <div class="col-lg-4">
+      <div class="cf-card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Reported By</h6>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="rounded-circle text-white fw-bold d-inline-flex align-items-center justify-content-center" style="width:44px;height:44px;background:var(--cf-primary);">
+            {{ item.reporter_public_label|slice:":1"|upper }}
+          </div>
+          <div>
+            <div class="fw-semibold">{{ item.reporter_public_label }}</div>
+            <div class="small text-success d-inline-flex align-items-center gap-1">
+              <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+              Verified Campus Member
+            </div>
+          </div>
+        </div>
+        <div class="small text-muted border-top pt-2">
+          Reported on {{ item.created_at|date:"M d, Y" }}. Personal email, phone, and college ID are hidden for student privacy.
+        </div>
+      </div>
+
+      <!-- Owner Controls -->
+      {% if is_owner or is_admin %}
+      <div class="cf-card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Manage Report</h6>
+        <div class="d-grid gap-2">
+          {% if item_type == 'lost' %}
+          <a href="{% url 'items:edit_lost' item.pk %}" class="btn btn-cf-outline btn-sm">Edit Report</a>
+          {% else %}
+          <a href="{% url 'items:edit_found' item.pk %}" class="btn btn-cf-outline btn-sm">Edit Report</a>
+          {% endif %}
+
+          {% if item.status != 'RETURNED' %}
+          <form method="post" action="{% url 'items:mark_returned' item_type item.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm w-100">Mark as Returned</button>
+          </form>
+          {% endif %}
+
+          <form method="post" action="{% url 'items:delete_item' item_type item.pk %}" onsubmit="return confirm('Are you sure you want to permanently delete this report?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Delete Report</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <!-- Viewer Actions -->
+      <div class="cf-card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Take Action</h6>
+
+        {% if user.is_authenticated %}
+          {% if user_claim %}
+          <div class="alert alert-info small rounded-3 mb-3">
+            <strong>Your Claim Status:</strong> {{ user_claim.get_status_display }}
+            {% if user_claim.decision_notes %}<div class="mt-1">{{ user_claim.decision_notes }}</div>{% endif %}
+          </div>
+          {% endif %}
+
+          {% if can_claim %}
+          <div class="d-grid gap-2 mb-2">
+            <a href="{% url 'claims:submit_claim' item_type item.pk %}" class="btn btn-cf-primary">
+              <i data-lucide="shield-check" class="me-1" style="width:17px;height:17px;"></i>
+              Claim This Item
+            </a>
+          </div>
+          {% elif item.status != 'ACTIVE' %}
+          <div class="alert alert-secondary small rounded-3 mb-3">
+            This item is currently marked as <strong>{{ item.get_status_display }}</strong> and is not open for new claims.
+          </div>
+          {% endif %}
+
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-cf-outline btn-sm" data-bs-toggle="modal" data-bs-target="#contactReporterModal">
+              <i data-lucide="message-square" class="me-1" style="width:15px;height:15px;"></i>
+              Contact Reporter
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#flagListingModal">
+              <i data-lucide="flag" class="me-1" style="width:15px;height:15px;"></i>
+              Report Inappropriate Listing
+            </button>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-3">Sign in with your verified student account to claim this item, message the reporter, or flag suspicious posts.</p>
+          <div class="d-grid gap-2">
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-cf-primary btn-sm">Sign In to Claim</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-cf-outline btn-sm">Create Student Account</a>
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if user.is_authenticated and not is_owner %}
+<!-- Contact Reporter Modal -->
+<div class="modal fade" id="contactReporterModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form method="post" action="{% url 'dashboard:send_inquiry' item_type item.pk %}">
+        {% csrf_token %}
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Contact Reporter Safely</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted">Your message is sent via CampusFind in-app notifications without publicly exposing either student's phone number.</p>
+          {{ inquiry_form.message }}
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-cf-outline btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cf-primary btn-sm">Send Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Flag Listing Modal -->
+<div class="modal fade" id="flagListingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form method="post" action="{% url 'dashboard:flag_listing' item_type item.pk %}">
+        {% csrf_token %}
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Report Inappropriate Listing</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Reason</label>
+            {{ flag_form.reason }}
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Additional Details</label>
+            {{ flag_form.details }}
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-cf-outline btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger btn-sm">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

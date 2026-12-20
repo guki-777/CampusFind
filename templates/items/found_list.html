@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Browse Found Items — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="cf-badge cf-badge-found mb-2">Found Belongings</span>
+      <h1 class="h2 fw-bold mb-1">Browse Found Items</h1>
+      <p class="text-muted small mb-0">{{ total_count }} matching found item{{ total_count|pluralize }} waiting to be claimed</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <div class="btn-group" role="group" aria-label="View toggle">
+        <button type="button" id="btnGridView" class="btn btn-cf-outline btn-sm active" title="Grid View">
+          <i data-lucide="layout-grid" style="width:16px;height:16px;"></i>
+        </button>
+        <button type="button" id="btnListView" class="btn btn-cf-outline btn-sm" title="List View">
+          <i data-lucide="list" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+      <a href="{% url 'items:report_found' %}" class="btn btn-cf-secondary btn-sm d-inline-flex align-items-center gap-1">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i>
+        Report Found Item
+      </a>
+    </div>
+  </div>
+
+  {% url 'items:found_list' as reset_found_url %}
+  {% include "includes/browse_filters.html" with reset_url=reset_found_url %}
+
+  {% if items_list %}
+  <div id="itemsViewContainer" class="row g-4">
+    {% for item in items_list %}
+    <div class="col-md-6 col-lg-4 cf-browse-col">
+      {% include "includes/item_card.html" with item=item %}
+    </div>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+  <div class="cf-card p-5 text-center">
+    <h5 class="fw-bold mb-2">No matching found items</h5>
+    <p class="text-muted small mb-3">Try adjusting your filters or submit a Lost Item report so finders can alert you.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{% url 'items:found_list' %}" class="btn btn-cf-outline btn-sm">Clear Filters</a>
+      <a href="{% url 'items:report_lost' %}" class="btn btn-cf-primary btn-sm">Report Lost Item</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

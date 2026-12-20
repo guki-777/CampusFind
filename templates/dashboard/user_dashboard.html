@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — CampusFind{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Welcome Header + Quick Actions -->
+  <div class="cf-card p-4 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div>
+        <span class="cf-section-badge mb-2">Student Workspace</span>
+        <h1 class="h3 fw-bold mb-1">
+          Welcome back, {{ user.profile.full_name|default:user.get_full_name|default:user.username }}
+        </h1>
+        <p class="text-muted small mb-0">
+          {% if user.profile %}{{ user.profile.department }} &middot; Semester {{ user.profile.semester }} &middot; ID: {{ user.profile.college_id }}{% else %}Manage your campus lost &amp; found activity below.{% endif %}
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'items:report_lost' %}" class="btn btn-cf-primary btn-sm d-inline-flex align-items-center gap-1">
+          <i data-lucide="plus-circle" style="width:15px;height:15px;"></i> Report Lost
+        </a>
+        <a href="{% url 'items:report_found' %}" class="btn btn-cf-secondary btn-sm d-inline-flex align-items-center gap-1">
+          <i data-lucide="plus-circle" style="width:15px;height:15px;"></i> Report Found
+        </a>
+        <a href="{% url 'items:lost_list' %}" class="btn btn-cf-outline btn-sm">Browse Lost</a>
+        <a href="{% url 'items:found_list' %}" class="btn btn-cf-outline btn-sm">Browse Found</a>
+        {% if user.is_staff %}
+        <a href="{% url 'dashboard:admin_dashboard' %}" class="btn btn-dark btn-sm">Admin Console</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="cf-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="cf-stat-icon bg-warning-subtle text-warning"><i data-lucide="search"></i></div>
+          <span class="small text-muted">My Reports</span>
+        </div>
+        <div class="h2 fw-bold mb-0">{{ stats.total_lost }}</div>
+        <div class="small text-muted">Total Lost Reports</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="cf-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="cf-stat-icon bg-primary-subtle text-primary"><i data-lucide="package-check"></i></div>
+          <span class="small text-muted">My Reports</span>
+        </div>
+        <div class="h2 fw-bold mb-0">{{ stats.total_found }}</div>
+        <div class="small text-muted">Total Found Reports</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="cf-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="cf-stat-icon bg-info-subtle text-info"><i data-lucide="activity"></i></div>
+          <span class="small text-muted">Open</span>
+        </div>
+        <div class="h2 fw-bold mb-0">{{ stats.active_reports }}</div>
+        <div class="small text-muted">Active Reports</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="cf-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="cf-stat-icon bg-success-subtle text-success"><i data-lucide="check-circle-2"></i></div>
+          <span class="small text-muted">Completed</span>
+        </div>
+        <div class="h2 fw-bold mb-0">{{ stats.returned_items }}</div>
+        <div class="small text-muted">Successfully Returned</div>
+      </div>
+    </div>
+  </div>
+
+  {% if stats.incoming_pending_claims %}
+  <div class="alert alert-primary border-0 rounded-4 shadow-sm d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+    <div>
+      <strong>Action Needed:</strong> You have {{ stats.incoming_pending_claims }} pending ownership claim{{ stats.incoming_pending_claims|pluralize }} waiting for your review.
+    </div>
+    <a href="{% url 'claims:my_claims' %}" class="btn btn-cf-primary btn-sm">Review Claims</a>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- Left: Recent Activity + Visualization -->
+    <div class="col-lg-8">
+      <!-- Platform Recovery & Category Breakdown -->
+      <div class="cf-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Campus Recovery Overview</h5>
+          <span class="cf-badge cf-badge-returned">{{ stats.recovery_rate }}% Recovery Rate</span>
+        </div>
+        <div class="row g-4 align-items-center">
+          <div class="col-md-4 text-center">
+            <svg viewBox="0 0 120 120" width="120" height="120" class="mx-auto">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#E2E8F0" stroke-width="12"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#16A34A" stroke-width="12"
+                      stroke-dasharray="314"
+                      stroke-dashoffset="{{ 314|add:0 }}"
+                      style="stroke-dashoffset: calc(314 - (314 * {{ stats.recovery_rate }}) / 100); transform: rotate(-90deg); transform-origin: 50% 50%;"
+                      stroke-linecap="round"/>
+              <text x="60" y="64" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">{{ stats.recovery_rate }}%</text>
+            </svg>
+            <div class="small text-muted mt-1">Campus Items Returned</div>
+          </div>
+          <div class="col-md-8">
+            <h6 class="small fw-bold text-uppercase text-muted mb-3">Top Reported Categories</h6>
+            {% for cat in category_stats %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="fw-medium">{{ cat.name }}</span>
+                <span class="text-muted">{{ cat.count }}</span>
+              </div>
+              <div class="cf-progress">
+                <div class="cf-progress-bar" style="width: {{ cat.pct }}%;"></div>
+              </div>
+            </div>
+            {% empty %}
+            <p class="small text-muted mb-0">Category trends will appear once items are reported.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Reports Activity -->
+      <div class="cf-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">My Recent Reports</h5>
+          <a href="{% url 'items:my_reports' %}" class="small fw-semibold text-decoration-none">View All &rarr;</a>
+        </div>
+        {% if recent_reports %}
+        <div class="list-group list-group-flush">
+          {% for rep in recent_reports %}
+          <a href="{{ rep.get_absolute_url }}" class="list-group-item list-group-item-action px-0 py-3 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ rep.item_name }}</div>
+              <div class="small text-muted">{{ rep.item_type|title }} &middot; {{ rep.location }} &middot; {{ rep.event_date|date:"M d, Y" }}</div>
+            </div>
+            <span class="cf-badge cf-badge-{{ rep.status|lower }}">{{ rep.get_status_display }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="small text-muted mb-0">No reports submitted yet. Use the quick actions above to post a lost or found item.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right: Recent Notifications & Claims -->
+    <div class="col-lg-4">
+      <div class="cf-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Recent Notifications</h5>
+          <a href="{% url 'notifications:list' %}" class="small fw-semibold text-decoration-none">View All</a>
+        </div>
+        {% if recent_notifications %}
+        <div class="d-flex flex-column gap-3">
+          {% for n in recent_notifications %}
+          <div class="border-bottom pb-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small fw-semibold">{{ n.title }}</span>
+              {% if not n.is_read %}<span class="badge bg-primary rounded-pill" style="font-size:0.65rem;">New</span>{% endif %}
+            </div>
+            <div class="small text-muted mt-1">{{ n.message|truncatewords:14 }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ n.created_at|timesince }} ago</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="cf-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Recent Claims</h5>
+          <a href="{% url 'claims:my_claims' %}" class="small fw-semibold text-decoration-none">Manage</a>
+        </div>
+        {% if recent_claims %}
+        <div class="d-flex flex-column gap-2">
+          {% for c in recent_claims %}
+          <a href="{{ c.target_item.get_absolute_url }}" class="border rounded-3 p-2 text-decoration-none text-dark d-flex justify-content-between align-items-center">
+            <span class="small fw-semibold text-truncate me-2">{{ c.target_item.item_name }}</span>
+            <span class="cf-badge cf-badge-{{ c.status|lower }}">{{ c.get_status_display }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="small text-muted mb-0">You haven't submitted any claims yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

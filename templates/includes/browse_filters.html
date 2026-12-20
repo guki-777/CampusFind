@@ -1,0 +1,59 @@
+<form method="get" class="cf-card p-3 p-md-4 mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Search</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Item name, keyword, or location...">
+    </div>
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small fw-semibold">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small fw-semibold">Location</label>
+      <input type="text" name="location" value="{{ filters.location }}" class="form-control" list="filterLocationsList" placeholder="Any location">
+      <datalist id="filterLocationsList">
+        {% for loc in locations %}
+        <option value="{{ loc }}">
+        {% endfor %}
+      </datalist>
+    </div>
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small fw-semibold">Date From</label>
+      <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+    </div>
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small fw-semibold">Date To</label>
+      <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label small fw-semibold">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="ACTIVE" {% if filters.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+        <option value="CLAIMED" {% if filters.status == 'CLAIMED' %}selected{% endif %}>Claim Approved</option>
+        <option value="RETURNED" {% if filters.status == 'RETURNED' %}selected{% endif %}>Returned</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label small fw-semibold">Sort By</label>
+      <select name="sort" class="form-select">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest Reported</option>
+        <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest Reported</option>
+        <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Most Recent Incident Date</option>
+        <option value="name_asc" {% if filters.sort == 'name_asc' %}selected{% endif %}>Item Name (A–Z)</option>
+      </select>
+    </div>
+    <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+      <button type="submit" class="btn btn-cf-primary d-inline-flex align-items-center gap-1">
+        <i data-lucide="sliders-horizontal" style="width:16px;height:16px;"></i>
+        Apply Filters
+      </button>
+      <a href="{{ reset_url }}" class="btn btn-cf-outline">Reset</a>
+    </div>
+  </div>
+</form>

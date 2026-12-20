@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}CampusFind — Lost Something? Find It Here.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="cf-hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="cf-section-badge mb-3">
+          <i data-lucide="shield-check" style="width:15px;height:15px;"></i>
+          Centralized College Lost &amp; Found Network
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="color: var(--cf-primary);">
+          Lost Something? Find It Here.
+        </h1>
+        <p class="lead text-muted mb-4">
+          CampusFind connects students who have misplaced belongings with fellow students who found them — featuring verified ownership claims, privacy-safe messaging, and real-time campus alerts.
+        </p>
+
+        <!-- Search Bar -->
+        <form action="{% url 'items:search_redirect' %}" method="get" class="cf-card p-2 mb-4 shadow-sm">
+          <div class="row g-2 align-items-center">
+            <div class="col-sm-6">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted">
+                  <i data-lucide="search" style="width:18px;height:18px;"></i>
+                </span>
+                <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Search MacBook charger, ID card, keys..." aria-label="Search lost or found items">
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <select name="scope" class="form-select border-0 bg-light" aria-label="Search scope">
+                <option value="lost">Lost Items</option>
+                <option value="found">Found Items</option>
+              </select>
+            </div>
+            <div class="col-sm-3 d-grid">
+              <button type="submit" class="btn btn-cf-secondary">Search</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'items:lost_list' %}" class="btn btn-cf-primary d-inline-flex align-items-center gap-2 px-4 py-2">
+            <i data-lucide="search" style="width:18px;height:18px;"></i>
+            Browse Lost Items
+          </a>
+          <a href="{% url 'items:report_found' %}" class="btn btn-cf-outline d-inline-flex align-items-center gap-2 px-4 py-2">
+            <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
+            Report Found Item
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-center">
+        <img src="{% static 'images/hero-illustration.svg' %}" alt="CampusFind smart campus recovery dashboard preview" class="img-fluid rounded-4 shadow-sm">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Platform Statistics -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-3 g-md-4">
+      <div class="col-6 col-lg-3">
+        <div class="cf-card p-4 text-center h-100">
+          <div class="text-primary fw-bold display-6 mb-1">{{ stats.total_reports }}</div>
+          <div class="small fw-semibold text-muted">Total Campus Reports</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="cf-card p-4 text-center h-100">
+          <div class="fw-bold display-6 mb-1" style="color: var(--cf-warning);">{{ stats.active_listings }}</div>
+          <div class="small fw-semibold text-muted">Active Listings</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="cf-card p-4 text-center h-100">
+          <div class="fw-bold display-6 mb-1" style="color: var(--cf-success);">{{ stats.returned_items }}</div>
+          <div class="small fw-semibold text-muted">Items Returned</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="cf-card p-4 text-center h-100">
+          <div class="fw-bold display-6 mb-1" style="color: var(--cf-primary);">{{ stats.total_students }}</div>
+          <div class="small fw-semibold text-muted">Registered Students</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="cf-section-badge mb-2">Simple 3-Step Workflow</span>
+      <h2 class="fw-bold mt-2">How CampusFind Works</h2>
+      <p class="text-muted mx-auto" style="max-width: 560px;">Designed to reunite students with their belongings quickly while protecting personal information.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="cf-card p-4 h-100">
+          <div class="cf-stat-icon bg-primary-subtle text-primary mb-3">
+            <i data-lucide="file-plus-2" style="width:22px;height:22px;"></i>
+          </div>
+          <h5 class="fw-bold">1. Report Lost or Found</h5>
+          <p class="text-muted small mb-0">Submit item name, category, campus location, date, and an optional photo. CampusFind automatically scans for matching listings.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cf-card p-4 h-100">
+          <div class="cf-stat-icon bg-warning-subtle text-warning mb-3">
+            <i data-lucide="shield-check" style="width:22px;height:22px;"></i>
+          </div>
+          <h5 class="fw-bold">2. Verify Ownership Safely</h5>
+          <p class="text-muted small mb-0">Claimants submit hidden proof details (serial numbers, stickers, or bag contents). Only the reporter or admin can approve a claim.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cf-card p-4 h-100">
+          <div class="cf-stat-icon bg-success-subtle text-success mb-3">
+            <i data-lucide="check-circle-2" style="width:22px;height:22px;"></i>
+          </div>
+          <h5 class="fw-bold">3. Recover on Campus</h5>
+          <p class="text-muted small mb-0">Once approved, handover contact details unlock exclusively for the verified owner and finder to arrange a safe campus pickup.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recently Reported Items -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+      <div>
+        <span class="cf-section-badge mb-2">Live Campus Feed</span>
+        <h2 class="fw-bold mb-0">Recently Reported Items</h2>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'items:lost_list' %}" class="btn btn-cf-outline btn-sm">All Lost Items</a>
+        <a href="{% url 'items:found_list' %}" class="btn btn-cf-outline btn-sm">All Found Items</a>
+      </div>
+    </div>
+
+    {% if recent_items %}
+    <div class="row g-4">
+      {% for item in recent_items %}
+      <div class="col-md-6 col-lg-4">
+        {% include "includes/item_card.html" with item=item %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="cf-card p-5 text-center">
+      <p class="text-muted mb-3">No items have been reported yet. Be the first to help your campus community!</p>
+      <a href="{% url 'items:report_found' %}" class="btn btn-cf-primary">Report an Item</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Platform Features -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Built for Security &amp; Campus Scale</h2>
+      <p class="text-muted">Every detail engineered for authentic student verification and zero clutter.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3">
+          <i data-lucide="sparkles" class="text-primary mb-2" style="width:24px;height:24px;"></i>
+          <h6 class="fw-bold">Smart Match Alerts</h6>
+          <p class="small text-muted mb-0">Automatic notifications alert students whenever a matching lost or found report is posted.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3">
+          <i data-lucide="lock" class="text-primary mb-2" style="width:24px;height:24px;"></i>
+          <h6 class="fw-bold">Privacy Protection</h6>
+          <p class="small text-muted mb-0">Phone numbers, college IDs, and emails stay hidden from public listings until a claim is verified.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3">
+          <i data-lucide="filter" class="text-primary mb-2" style="width:24px;height:24px;"></i>
+          <h6 class="fw-bold">Precision Filtering</h6>
+          <p class="small text-muted mb-0">Filter real-time database records by category, campus block, date range, and status.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3">
+          <i data-lucide="shield-alert" class="text-primary mb-2" style="width:24px;height:24px;"></i>
+          <h6 class="fw-bold">Admin Moderation</h6>
+          <p class="small text-muted mb-0">Dedicated campus admin console to review flagged posts, manage categories, and resolve disputes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials (Clearly Identified Sample Content) -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill mb-2">Sample Student Stories (Demo Content)</span>
+      <h2 class="fw-bold">Trusted Across Campus Departments</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="cf-card p-4 h-100">
+          <p class="text-muted small mb-3">"I left my mechanical engineering lab manual and calculator in Lecture Hall 4. Someone uploaded it on CampusFind within an hour and verified my initials inside."</p>
+          <div class="fw-semibold small">Sample Student — Riya M.</div>
+          <div class="text-muted" style="font-size:0.78rem;">Mechanical Engineering, Sem 4 (Demo)</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cf-card p-4 h-100">
+          <p class="text-muted small mb-3">"Finding a lost student ID card used to mean walking across three offices. With CampusFind, I logged the card in 30 seconds and the owner claimed it the same afternoon."</p>
+          <div class="fw-semibold small">Sample Student — Karthik V.</div>
+          <div class="text-muted" style="font-size:0.78rem;">Computer Science, Sem 6 (Demo)</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cf-card p-4 h-100">
+          <p class="text-muted small mb-3">"The verification step ensures nobody can falsely claim earbuds or laptops. Everything stays organized and safe."</p>
+          <div class="fw-semibold small">Sample Student — Ananya P.</div>
+          <div class="text-muted" style="font-size:0.78rem;">Business Administration, Sem 2 (Demo)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" fill="none">
+  <rect x="20" y="20" width="520" height="380" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="20" y="20" width="520" height="52" rx="24" fill="#F8FAFC"/>
+  <circle cx="52" cy="46" r="6" fill="#CBD5E1"/>
+  <circle cx="72" cy="46" r="6" fill="#CBD5E1"/>
+  <circle cx="92" cy="46" r="6" fill="#CBD5E1"/>
+  <rect x="130" y="36" width="260" height="20" rx="10" fill="#E2E8F0"/>
+
+  <!-- Left panel: Campus Map / Pin Card -->
+  <rect x="44" y="96" width="236" height="276" rx="16" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M44 180H280M44 260H280M124 96V372M204 96V372" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="74" y="126" width="80" height="40" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="172" y="202" width="84" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="66" y="286" width="110" height="42" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+
+  <!-- Blue locator pin -->
+  <circle cx="162" cy="184" r="24" fill="#2563EB" fill-opacity="0.14"/>
+  <circle cx="162" cy="184" r="13" fill="#2563EB"/>
+  <circle cx="162" cy="184" r="5" fill="#FFFFFF"/>
+
+  <!-- Right stacked item cards -->
+  <rect x="300" y="96" width="216" height="82" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="316" y="114" width="46" height="46" rx="10" fill="#EFF6FF"/>
+  <rect x="328" y="124" width="22" height="26" rx="4" stroke="#2563EB" stroke-width="2"/>
+  <rect x="376" y="116" width="106" height="12" rx="6" fill="#172554"/>
+  <rect x="376" y="136" width="76" height="9" rx="4.5" fill="#94A3B8"/>
+  <rect x="376" y="152" width="52" height="14" rx="7" fill="#DCFCE7"/>
+
+  <rect x="300" y="194" width="216" height="82" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="316" y="212" width="46" height="46" rx="10" fill="#FEF3C7"/>
+  <circle cx="339" cy="235" r="10" stroke="#D97706" stroke-width="2"/>
+  <rect x="376" y="214" width="116" height="12" rx="6" fill="#0F172A"/>
+  <rect x="376" y="234" width="84" height="9" rx="4.5" fill="#94A3B8"/>
+  <rect x="376" y="250" width="58" height="14" rx="7" fill="#DBEAFE"/>
+
+  <rect x="300" y="292" width="216" height="80" rx="14" fill="#172554"/>
+  <circle cx="336" cy="332" r="16" fill="#16A34A"/>
+  <path d="M329 332L334 337L344 326" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="366" y="316" width="118" height="12" rx="6" fill="#FFFFFF"/>
+  <rect x="366" y="336" width="88" height="9" rx="4.5" fill="#93C5FD"/>
+</svg>
